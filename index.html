@@ -185,7 +185,7 @@
       <a href="#" class="btn btn-whatsapp btn-block" id="drawer-wa-btn" target="_blank" rel="noopener noreferrer">
         <span data-i18n="heroPrimaryBtn">Ask Price on WhatsApp</span>
       </a>
-      <a href="tel:9594087849" class="btn btn-outline btn-block" data-i18n="visitCallBtn">📞 Call 95940 87849</a>
+      <a href="tel:9594087849" class="btn btn-outline btn-block" data-config-tel data-i18n="visitCallBtn">📞 Call 95940 87849</a>
       <a href="#" class="btn btn-outline btn-block" data-config-href="instagramUrl" target="_blank" rel="noopener noreferrer" data-i18n="instaBtn">Open Instagram Profile</a>
     </div>
   </aside>
@@ -253,6 +253,7 @@
                 alt="Fancy Gallery Signature Embroidered Script Cap"
                 width="800"
                 height="1000"
+                decoding="async"
               />
               <figcaption class="collage-tag collage-tag-gold" data-i18n="heroTagDrip">OG Cap</figcaption>
             </figure>
@@ -263,6 +264,7 @@
                 alt="Heavy Silver Cuban Link Chain Bracelet"
                 width="800"
                 height="1000"
+                decoding="async"
               />
               <figcaption class="collage-tag collage-tag-cyan" data-i18n="heroTagChain">Heavy Chain</figcaption>
             </figure>
@@ -420,7 +422,7 @@
                 name="phone"
                 class="form-input"
                 inputmode="numeric"
-                maxlength="14"
+                maxlength="15"
                 autocomplete="tel"
                 required
               />
@@ -528,6 +530,8 @@
             <img
               src="assets/brand/fancy-gallery-instagram-qr.jpg"
               alt="Scan QR code for @FANCY_GALLERY_KALYAN on Instagram"
+              loading="lazy"
+              decoding="async"
               width="720"
               height="1005"
             />
@@ -557,7 +561,7 @@
             </div>
             <div class="info-block">
               <span class="info-label" data-i18n="visitPhoneLabel">Call / WhatsApp</span>
-              <p class="info-value"><a href="tel:9594087849" class="phone-link">+91 95940 87849</a></p>
+              <p class="info-value"><a href="tel:9594087849" class="phone-link" data-config-tel>+91 95940 87849</a></p>
             </div>
 
             <div class="visit-actions">
@@ -571,7 +575,7 @@
               >
                 📍 Open Google Maps
               </a>
-              <a href="tel:9594087849" class="btn btn-outline btn-lg" data-i18n="visitCallBtn">
+              <a href="tel:9594087849" class="btn btn-outline btn-lg" data-config-tel data-i18n="visitCallBtn">
                 📞 Call 95940 87849
               </a>
             </div>
@@ -581,6 +585,7 @@
             <iframe
               id="google-map-iframe"
               title="Fancy Gallery Kalyan East Location Map"
+              loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"
               allowfullscreen
             ></iframe>
@@ -620,7 +625,7 @@
       <div class="footer-col">
         <h3 class="footer-heading" data-i18n="footerConnect">Connect Directly</h3>
         <ul class="footer-list">
-          <li><a href="tel:9594087849">+91 95940 87849</a></li>
+          <li><a href="tel:9594087849" data-config-tel>+91 95940 87849</a></li>
           <li><a href="#" id="footer-wa-link" target="_blank" rel="noopener noreferrer" data-i18n="ctaWhatsapp">WhatsApp</a></li>
           <li><a href="#" data-config-href="instagramUrl" target="_blank" rel="noopener noreferrer">@fancy_gallery_kalyan</a></li>
           <li><a href="#" data-config-href="googleReviewUrl" target="_blank" rel="noopener noreferrer" data-i18n="reviewBannerBtn">⭐ Google 5-Star Review</a></li>
@@ -635,7 +640,7 @@
 
   <!-- MOBILE STICKY THUMB-ZONE ACTION DOCK (<= 768px) -->
   <nav class="mobile-dock" aria-label="Quick Contact Actions">
-    <a href="tel:9594087849" class="dock-btn dock-call">
+    <a href="tel:9594087849" class="dock-btn dock-call" data-config-tel>
       <span aria-hidden="true">📞</span>
       <span data-i18n="dockCall">Call</span>
     </a>

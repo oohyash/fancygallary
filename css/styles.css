@@ -478,12 +478,14 @@ button {
   flex-direction: column;
   gap: var(--space-6);
   transform: translateX(100%);
-  transition: transform var(--transition-med);
+  visibility: hidden;
+  transition: transform var(--transition-med), visibility var(--transition-med);
   overflow-y: auto;
 }
 
 .mobile-drawer.is-open {
   transform: translateX(0);
+  visibility: visible;
 }
 
 .drawer-top {
@@ -1894,6 +1896,7 @@ button {
   border-radius: var(--radius-md);
   overflow: hidden;
   max-height: 62vh;
+  touch-action: pan-y;
 }
 
 .lightbox-media-wrap img {

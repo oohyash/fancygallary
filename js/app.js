@@ -21,6 +21,8 @@
     lightboxIndex: 0,
     lastWhatsAppUrl: "",
     lastPassText: "",
+    lastFocusedEl: null,
+    copyTimerId: null,
   };
 
   function getInitialLang() {
@@ -112,6 +114,10 @@
     document.querySelectorAll("[data-config-href]").forEach((el) => {
       const key = el.dataset.configHref;
       if (CFG.business[key]) el.href = CFG.business[key];
+    });
+
+    document.querySelectorAll("[data-config-tel]").forEach((el) => {
+      if (CFG.business.phone) el.href = `tel:${CFG.business.phone}`;
     });
 
     const defaultWa = buildWhatsAppUrl(getDefaultInquiryMessage());
@@ -235,6 +241,8 @@
       btn.role = "tab";
       btn.className = "filter-tab" + (state.activeCategory === cat.id ? " is-active" : "");
       btn.setAttribute("aria-selected", String(state.activeCategory === cat.id));
+      btn.setAttribute("aria-controls", "gallery-grid");
+      btn.tabIndex = state.activeCategory === cat.id ? 0 : -1;
 
       const iconSpan = document.createElement("span");
       iconSpan.setAttribute("aria-hidden", "true");
@@ -307,6 +315,7 @@
       img.src = item.image;
       img.alt = titleText;
       img.loading = idx < 4 ? "eager" : "lazy";
+      img.decoding = "async";
       img.width = 800;
       img.height = 1000;
       img.style.cursor = "pointer";
@@ -511,6 +520,13 @@
     el.hidden = true;
   }
 
+  function normalizeIndianPhone(raw) {
+    const digits = (raw || "").replace(/\D/g, "");
+    if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
+    if (digits.length === 11 && digits.startsWith("0")) return digits.slice(1);
+    return digits;
+  }
+
   function handleBookingSubmit(e) {
     e.preventDefault();
     const tr = t();
@@ -522,8 +538,7 @@
     const noteEl = document.getElementById("visitor-note");
 
     const nameVal = (nameEl?.value || "").trim();
-    const digits = (phoneEl?.value || "").replace(/\D/g, "");
-    const cleanPhone = digits.length > 10 && digits.startsWith("91") ? digits.slice(-10) : digits;
+    const cleanPhone = normalizeIndianPhone(phoneEl?.value);
 
     if (state.selectedServices.size === 0) {
       showError("err-service", tr.bookingErrService);
@@ -539,7 +554,7 @@
       hideError("err-name");
     }
 
-    if (!/^[6-9]\d{9}$/.test(cleanPhone) && cleanPhone.length !== 10) {
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
       showError("err-phone", tr.bookingErrPhone);
       valid = false;
     } else {
@@ -597,9 +612,37 @@
   }
 
   /* --------------------------------------------------------------------------
+     FOCUS & SCROLL HELPERS
+     -------------------------------------------------------------------------- */
+  function syncBodyScrollLock() {
+    const lbOpen = !document.getElementById("lightbox")?.hidden;
+    const drawerOpen = document.getElementById("mobile-drawer")?.classList.contains("is-open");
+    document.body.style.overflow = lbOpen || drawerOpen ? "hidden" : "";
+  }
+
+  function trapFocus(container, e) {
+    if (!container || e.key !== "Tab") return;
+    const focusables = Array.from(
+      container.querySelectorAll('a[href], button:not([disabled]):not([hidden]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter((el) => el.offsetParent !== null);
+    if (focusables.length === 0) return;
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  /* --------------------------------------------------------------------------
      LIGHTBOX MODAL
      -------------------------------------------------------------------------- */
   function openLightbox(items, index) {
+    state.lastFocusedEl = document.activeElement;
     state.lightboxItems = items;
     state.lightboxIndex = index;
     updateLightboxView();
@@ -607,7 +650,7 @@
     const lb = document.getElementById("lightbox");
     if (lb) {
       lb.hidden = false;
-      document.body.style.overflow = "hidden";
+      syncBodyScrollLock();
       document.getElementById("lightbox-close")?.focus();
     }
   }
@@ -625,16 +668,20 @@
 
     const titleText = typeof item.title === "string" ? item.title : item.title[state.lang] || item.title.en;
     const tagText = typeof item.tag === "string" ? item.tag : item.tag[state.lang] || item.tag.en;
+    const multi = state.lightboxItems.length > 1;
 
     if (img) {
       img.src = item.image;
       img.alt = titleText;
     }
     if (titleEl) titleEl.textContent = titleText;
-    if (badgeEl) badgeEl.textContent = tagText;
+    if (badgeEl) {
+      badgeEl.textContent = multi
+        ? `${tagText} • ${state.lightboxIndex + 1} / ${state.lightboxItems.length}`
+        : tagText;
+    }
     if (waBtn) waBtn.href = buildWhatsAppUrl(getItemInquiryMessage(titleText));
 
-    const multi = state.lightboxItems.length > 1;
     if (prevBtn) prevBtn.hidden = !multi;
     if (nextBtn) nextBtn.hidden = !multi;
   }
@@ -643,7 +690,11 @@
     const lb = document.getElementById("lightbox");
     if (!lb || lb.hidden) return;
     lb.hidden = true;
-    document.body.style.overflow = "";
+    syncBodyScrollLock();
+    if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === "function") {
+      state.lastFocusedEl.focus();
+      state.lastFocusedEl = null;
+    }
   }
 
   function stepLightbox(delta) {
@@ -662,11 +713,43 @@
     const toggleBtn = document.getElementById("menu-toggle");
     if (!drawer || !backdrop) return;
 
+    const isCurrentlyOpen = drawer.classList.contains("is-open");
+    if (open === isCurrentlyOpen) return;
+
+    if (open) {
+      state.lastFocusedEl = document.activeElement;
+    }
+
     drawer.classList.toggle("is-open", open);
     drawer.setAttribute("aria-hidden", String(!open));
+    drawer.inert = !open;
     backdrop.hidden = !open;
     if (toggleBtn) toggleBtn.setAttribute("aria-expanded", String(open));
-    document.body.style.overflow = open ? "hidden" : "";
+    syncBodyScrollLock();
+
+    if (open) {
+      document.getElementById("drawer-close")?.focus();
+    } else if (state.lastFocusedEl && typeof state.lastFocusedEl.focus === "function") {
+      state.lastFocusedEl.focus();
+      state.lastFocusedEl = null;
+    }
+  }
+
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    if (!ok) throw new Error("Copy failed");
   }
 
   /* --------------------------------------------------------------------------
@@ -684,6 +767,28 @@
     document.getElementById("gallery-more-btn")?.addEventListener("click", () => {
       state.showAllInAllTab = !state.showAllInAllTab;
       renderGallery();
+      if (!state.showAllInAllTab) {
+        document.getElementById("gallery")?.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+
+    // Keyboard navigation for category tabs
+    document.getElementById("filter-bar")?.addEventListener("keydown", (e) => {
+      const tabs = Array.from(e.currentTarget.querySelectorAll('[role="tab"]'));
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx === -1) return;
+
+      let nextIdx = -1;
+      if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home") nextIdx = 0;
+      else if (e.key === "End") nextIdx = tabs.length - 1;
+
+      if (nextIdx !== -1) {
+        e.preventDefault();
+        tabs[nextIdx].click();
+        document.getElementById("filter-bar")?.querySelectorAll('[role="tab"]')[nextIdx]?.focus();
+      }
     });
 
     // Mobile drawer controls
@@ -708,19 +813,48 @@
       );
     });
 
-    // Lightbox controls
+    // Lightbox controls & touch swipe
     document.getElementById("lightbox-close")?.addEventListener("click", closeLightbox);
     document.getElementById("lightbox-backdrop")?.addEventListener("click", closeLightbox);
     document.getElementById("lightbox-prev")?.addEventListener("click", () => stepLightbox(-1));
     document.getElementById("lightbox-next")?.addEventListener("click", () => stepLightbox(1));
 
+    let touchStartX = 0;
+    const lbMedia = document.querySelector(".lightbox-media-wrap");
+    lbMedia?.addEventListener(
+      "touchstart",
+      (e) => {
+        touchStartX = e.changedTouches[0]?.clientX || 0;
+      },
+      { passive: true }
+    );
+    lbMedia?.addEventListener(
+      "touchend",
+      (e) => {
+        const touchEndX = e.changedTouches[0]?.clientX || 0;
+        const delta = touchEndX - touchStartX;
+        if (Math.abs(delta) > 45) {
+          stepLightbox(delta < 0 ? 1 : -1);
+        }
+      },
+      { passive: true }
+    );
+
     document.addEventListener("keydown", (e) => {
+      const lb = document.getElementById("lightbox");
+      const drawer = document.getElementById("mobile-drawer");
+      const lbOpen = lb && !lb.hidden;
+      const drawerOpen = drawer && drawer.classList.contains("is-open");
+
       if (e.key === "Escape") {
-        closeLightbox();
-        toggleDrawer(false);
-      } else if (!document.getElementById("lightbox")?.hidden) {
+        if (lbOpen) closeLightbox();
+        else if (drawerOpen) toggleDrawer(false);
+      } else if (lbOpen) {
         if (e.key === "ArrowLeft") stepLightbox(-1);
-        if (e.key === "ArrowRight") stepLightbox(1);
+        else if (e.key === "ArrowRight") stepLightbox(1);
+        else if (e.key === "Tab") trapFocus(lb, e);
+      } else if (drawerOpen && e.key === "Tab") {
+        trapFocus(drawer, e);
       }
     });
 
@@ -734,13 +868,15 @@
       const btn = document.getElementById("copy-pass-btn");
       if (!btn || !state.lastPassText) return;
       try {
-        await navigator.clipboard.writeText(state.lastPassText);
+        await copyTextToClipboard(state.lastPassText);
         btn.textContent = t().bookingCopiedBtn;
-        setTimeout(() => {
+        if (state.copyTimerId) clearTimeout(state.copyTimerId);
+        state.copyTimerId = setTimeout(() => {
           btn.textContent = t().bookingCopyBtn;
+          state.copyTimerId = null;
         }, 2000);
       } catch (_) {
-        /* fallback if clipboard permission denied */
+        /* ignore if clipboard unavailable */
       }
     });
 
@@ -756,6 +892,8 @@
      BOOT
      -------------------------------------------------------------------------- */
   document.addEventListener("DOMContentLoaded", () => {
+    const drawer = document.getElementById("mobile-drawer");
+    if (drawer) drawer.inert = true;
     setLanguage(state.lang);
     initEvents();
   });

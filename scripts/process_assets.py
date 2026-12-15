@@ -55,6 +55,16 @@ def fit_aspect(im: Image.Image, target_w: int, target_h: int, mode: str = "cover
     """Resize/crop or pad image cleanly to exact target dimensions."""
     if mode == "cover":
         return ImageOps.fit(im, (target_w, target_h), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+    elif mode == "blur_fill":
+        bg = ImageOps.fit(im, (target_w, target_h), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+        bg = bg.filter(ImageFilter.GaussianBlur(radius=28))
+        bg = ImageEnhance.Brightness(bg).enhance(0.45)
+        inner = im.copy()
+        inner.thumbnail((int(target_w * 0.94), int(target_h * 0.88)), Image.Resampling.LANCZOS)
+        x = (target_w - inner.width) // 2
+        y = (target_h - inner.height) // 2
+        bg.paste(inner, (x, y))
+        return bg
     elif mode == "contain":
         bg = Image.new("RGB", (target_w, target_h), pad_color)
         inner = im.copy()
@@ -199,9 +209,9 @@ def process_all():
         {
             "src": os.path.join(RAW_DIR, "ray ban.jpeg"),
             "dst": "goggles/goggles-classic-dark-wayfarer.jpg",
-            "crop": (0.05, 0.06, 0.95, 0.88),
+            "crop": (0.06, 0.08, 0.94, 0.88),
             "size": (800, 1000),
-            "mode": "contain",
+            "mode": "blur_fill",
             "enhance": dict(contrast=1.14, color=1.08, brightness=1.03, sharp=True, autocontrast_cutoff=0.5),
         },
         {
@@ -209,7 +219,7 @@ def process_all():
             "dst": "goggles/goggles-transparent-square-frames.jpg",
             "crop": (0.06, 0.02, 0.94, 0.98),
             "size": (800, 1000),
-            "mode": "contain",
+            "mode": "blur_fill",
             "enhance": dict(contrast=1.12, color=1.06, brightness=1.04, sharp=True, autocontrast_cutoff=0.4),
         },
         {
@@ -352,7 +362,7 @@ def process_all():
             "dst": "perfumes-gifts/wallets-branded-gift-box-set.jpg",
             "crop": (0.04, 0.02, 0.96, 0.96),
             "size": (800, 1000),
-            "mode": "contain",
+            "mode": "blur_fill",
             "enhance": dict(contrast=1.12, color=1.12, brightness=1.02, sharp=True, autocontrast_cutoff=0.4),
         },
         {
@@ -374,7 +384,7 @@ def process_all():
         {
             "src": os.path.join(RAW_DIR, "monster bike gloves.jpeg"),
             "dst": "perfumes-gifts/biker-monster-gloves-riding-gear.jpg",
-            "crop": (0.08, 0.14, 0.90, 0.86),
+            "crop": (0.12, 0.17, 0.88, 0.83),
             "size": (800, 1000),
             "mode": "cover",
             "enhance": dict(contrast=1.14, color=1.16, brightness=1.03, sharp=True, autocontrast_cutoff=0.5),
@@ -390,9 +400,9 @@ def process_all():
         {
             "src": os.path.join(RAW_DIR, "chains 2.jpeg"),
             "dst": "chains-rings/chain-evil-eye-black-cord-pendant.jpg",
-            "crop": (0.14, 0.22, 0.86, 0.97),
+            "crop": (0.24, 0.22, 0.78, 0.74),
             "size": (800, 1000),
-            "mode": "contain_edge",
+            "mode": "cover",
             "enhance": dict(contrast=1.10, color=1.14, brightness=1.03, sharp=True, autocontrast_cutoff=0.3),
         },
         {
