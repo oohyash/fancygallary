@@ -1640,6 +1640,10 @@ button {
 }
 
 .insta-qr-box img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 720 / 1005;
+  object-fit: cover;
   border-radius: var(--radius-sm);
 }
 
@@ -1699,11 +1703,27 @@ button {
 }
 
 .map-frame-wrap {
+  position: relative;
   min-height: 320px;
   border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1px solid var(--border-hairline);
-  background: var(--bg-surface);
+  background: radial-gradient(circle at 50% 45%, #1c1c28, #0e0e15);
+}
+
+.map-pin-badge {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 2;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(9, 9, 13, 0.88);
+  border: 1px solid var(--border-gold);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent-gold-bright);
+  pointer-events: none;
 }
 
 .map-frame-wrap iframe {
@@ -1929,6 +1949,41 @@ button {
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS (TABLET >= 640px, DESKTOP >= 960px)
    ========================================================================== */
+@media (max-width: 639px) {
+  .hero {
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-8);
+  }
+  .crown-badge {
+    margin-bottom: var(--space-3);
+    font-size: 0.74rem;
+    padding: 5px 11px;
+  }
+  .hero-title {
+    margin-bottom: var(--space-3);
+  }
+  .hero-subtitle {
+    margin-bottom: var(--space-4);
+    font-size: 0.92rem;
+    line-height: 1.48;
+  }
+  .hero-cta-group {
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .hero-cta-group .btn-lg {
+    padding: 12px 18px;
+    font-size: 0.92rem;
+  }
+  .insta-hero-link {
+    margin-bottom: var(--space-4);
+    font-size: 0.84rem;
+  }
+  .stat-card {
+    padding: 8px 6px;
+  }
+}
+
 @media (min-width: 640px) {
   .hero-cta-group {
     flex-direction: row;

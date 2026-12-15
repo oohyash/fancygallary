@@ -387,6 +387,30 @@ def process_all():
             "mode": "cover",
             "enhance": dict(contrast=1.12, color=1.12, brightness=1.03, sharp=True, autocontrast_cutoff=0.4),
         },
+        {
+            "src": os.path.join(RAW_DIR, "chains 2.jpeg"),
+            "dst": "chains-rings/chain-evil-eye-black-cord-pendant.jpg",
+            "crop": (0.14, 0.22, 0.86, 0.97),
+            "size": (800, 1000),
+            "mode": "contain_edge",
+            "enhance": dict(contrast=1.10, color=1.14, brightness=1.03, sharp=True, autocontrast_cutoff=0.3),
+        },
+        {
+            "src": os.path.join(RAW_DIR, "og leather wallet.jpeg"),
+            "dst": "perfumes-gifts/wallet-motrix-original-leather.jpg",
+            "crop": (0.02, 0.14, 0.76, 0.98),
+            "size": (800, 1000),
+            "mode": "cover",
+            "enhance": dict(contrast=1.10, color=1.12, brightness=1.02, sharp=True, autocontrast_cutoff=0.4),
+        },
+        {
+            "src": os.path.join(RAW_DIR, "rumal.jpeg"),
+            "dst": "perfumes-gifts/bandana-paisley-street-rumal.jpg",
+            "crop": (0.23, 0.02, 0.78, 0.98),
+            "size": (800, 1000),
+            "mode": "cover",
+            "enhance": dict(contrast=1.12, color=1.12, brightness=1.02, sharp=True, autocontrast_cutoff=0.4),
+        },
     ]
 
     generated_paths = []

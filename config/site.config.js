@@ -1192,5 +1192,41 @@ window.SITE_CONFIG = {
         mr: "रॉयल एनफील्ड आणि मेटल रायडर कीचेन",
       },
     },
+    {
+      id: "chain-evil-eye",
+      category: "chains-rings",
+      featured: false,
+      image: "assets/chains-rings/chain-evil-eye-black-cord-pendant.jpg",
+      tag: { en: "🧿 Protection", hi: "🧿 ईविल आई", mr: "🧿 ईव्हिल आय" },
+      title: {
+        en: "Evil Eye Nazar Battu Black Cord Pendant",
+        hi: "ईविल आई नज़र बट्टू ब्लैक कॉर्ड पेंडेंट",
+        mr: "ईव्हिल आय नजर बट्टू ब्लॅक कॉर्ड पेंडंट",
+      },
+    },
+    {
+      id: "wallet-motrix",
+      category: "perfumes-gifts",
+      featured: false,
+      image: "assets/perfumes-gifts/wallet-motrix-original-leather.jpg",
+      tag: { en: "💼 Pure Leather", hi: "💼 असली लेदर", mr: "💼 ओरिजिनल लेदर" },
+      title: {
+        en: "Motrix Original Genuine Leather Men's Wallets",
+        hi: "मोट्रिक्स ओरिजिनल जेनुइन लेदर जेंट्स वॉलेट",
+        mr: "मोट्रिक्स ओरिजिनल जेन्युईन लेदर वॉलेट",
+      },
+    },
+    {
+      id: "bandana-paisley",
+      category: "perfumes-gifts",
+      featured: false,
+      image: "assets/perfumes-gifts/bandana-paisley-street-rumal.jpg",
+      tag: { en: "🧣 Street Swag", hi: "🧣 बाइकर रूमाल", mr: "🧣 स्टाईल रुमाल" },
+      title: {
+        en: "Paisley & Star Print Biker Bandanas / Rumal",
+        hi: "पैसली और स्टार प्रिंट बाइकर बंडाना व रूमाल",
+        mr: "पेसली व स्टार प्रिंट बायकर बंदाना आणि रुमाल",
+      },
+    },
   ],
 };
